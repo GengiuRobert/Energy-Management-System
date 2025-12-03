@@ -199,7 +199,7 @@ The system is configured using environment variables set in the `docker-compose-
 ## 📁 Project Structure
 
 ```
-├── DS2025_30442_Robert_Gengiu_Assignment2_Backend/
+├── backend-ems/
 │   ├── auth_service/                  # Authentication service (1 replica)
 │   │   ├── app/
 │   │   ├── Dockerfile
@@ -256,7 +256,7 @@ The system is configured using environment variables set in the `docker-compose-
 │   ├── docker-compose.yml             # Standard Docker Compose (development)
 │   └── docker-compose-swarm.yml       # Docker Swarm stack file (production)
 │
-├── DS2025_30442_Robert_Gengiu_Assignment2_Frontend/
+├── frontend-ems/
 │   ├── frontend/                      # React frontend application
 │   │    ├── public/                   # Static assets
 │   │    ├── src/
