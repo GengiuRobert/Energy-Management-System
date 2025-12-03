@@ -1,0 +1,73 @@
+http:
+  routers:
+    auth-router:
+      rule: "PathPrefix(`/auth`)" 
+      entryPoints:
+        - web                  
+      service: auth-service
+      priority: 10
+
+    users-router:
+      rule: "PathPrefix(`/users`)"
+      entryPoints:
+        - web
+      service: users-service
+      priority: 10
+
+    devices-router:
+      rule: "PathPrefix(`/devices`)"
+      entryPoints:
+        - web
+      service: devices-service
+      priority: 10
+    
+    monitoring-router:
+      rule: "PathPrefix(`/monitoring`)"
+      entryPoints:
+        - web
+      service: monitoring-service
+      priority: 10
+    
+    communication-router:
+      rule: "PathPrefix(`/communication`)"
+      entryPoints:
+        - web
+      service: communication-service
+      priority: 10
+
+    frontend-router:
+        rule: "PathPrefix(`/`)"
+        entryPoints: ["web"]
+        service: frontend-service 
+        priority: 1
+
+  services:
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://auth_service:8000"
+
+    users-service:
+      loadBalancer:
+        servers:
+          - url: "http://user_service:8000"
+
+    devices-service:
+      loadBalancer:
+        servers:
+          - url: "http://device_service:8000"
+    
+    monitoring-service:
+      loadBalancer:
+        servers:
+          - url: "http://monitoring_service:8000"
+    
+    communication-service:
+      loadBalancer:
+        servers:
+          - url: "http://communication_service:8000"
+    
+    frontend-service: 
+      loadBalancer:
+        servers:
+          - url: "http://frontend_app:80"

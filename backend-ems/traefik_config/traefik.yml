@@ -1,0 +1,22 @@
+log:
+  level: INFO
+
+accessLog: 
+  filePath: "/var/log/traefik/access.log" 
+  format: common
+
+api: 
+  insecure: true
+  dashboard: true
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    exposedByDefault: false
+    network: ems_network
+  file:
+    directory: /etc/traefik/dynamic_config
+    watch: true

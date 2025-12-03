@@ -1,0 +1,115 @@
+.btn-back {
+  background: #262626;
+  border: 1px solid #404040;
+  color: #a3a3a3;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  transition: background 0.2s;
+  position: absolute;
+  top: 100px; 
+  left: 24px;
+}
+.btn-back:hover {
+  background: #404040;
+  color: #fafafa;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 16px;
+  background: #141414;
+  border: 1px solid #262626;
+  border-radius: 12px;
+}
+.chart-controls label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #a3a3a3;
+}
+.date-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.date-input-wrapper svg {
+  color: #737373;
+}
+.date-input-wrapper input[type="date"] {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="15" viewBox="0 0 24 24"><path fill="%23a3a3a3" d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>');
+  cursor: pointer;
+}
+
+.chart-toggle {
+  display: flex;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.chart-toggle button {
+  background: transparent;
+  border: none;
+  color: #737373;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+}
+.chart-toggle button.active {
+  background: #3b82f6;
+  color: #ffffff;
+}
+.chart-toggle button:not(.active):hover {
+  background: #1c1c1c;
+}
+
+.chart-container {
+  background: #141414;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 24px;
+  padding-right: 32px;
+  min-height: 440px; 
+}
+
+.loading-chart {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+  text-align: center;
+  color: #a3a3a3;
+  font-size: 14px;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(239, 68, 68, 0.1); 
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 24px; 
+}

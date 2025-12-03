@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Virtual environments
+# Ignore the virtualenv of each microservice
+backend-ems/device_service/device_env/
+backend-ems/user_service/user_env/
+backend-ems/auth_service/auth_env/
+backend-ems/logs
+# Generic common names
+venv/
+.venv/
+env/
+env.bak/
+device_env/
+
+# Installer logs
+pip-wheel-metadata/
+pip-selfcheck.json
+
+# Unit test / coverage reports
+.pytest_cache/
+.coverage
+coverage.xml
+
+# IDEs and editors
+.vscode/
+.idea/
+*.iml
+
+# OS files
+Thumbs.db
+.DS_Store

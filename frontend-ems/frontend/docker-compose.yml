@@ -1,0 +1,14 @@
+services:
+  frontend: 
+    build: . 
+    container_name: frontend_app 
+    networks:
+      # - energy_management_system_network
+       - swarm_ems_network
+
+networks:
+  #energy_management_system_network:
+  swarm_ems_network:
+    external: true
+    # name: energy_management_system_network
+    name: swarm_ems_network

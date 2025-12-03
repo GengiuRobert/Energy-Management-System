@@ -1,0 +1,123 @@
+.client-layout {
+  min-height: 100vh;
+  background: #0a0a0a;
+}
+
+.client-header {
+  background: #141414;
+  border-bottom: 1px solid #262626;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-left .logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border-radius: 10px;
+  color: white;
+}
+
+.header-left h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-right .user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-right .user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.header-right .user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-right .user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.header-right .user-role {
+  font-size: 12px;
+  color: #737373;
+}
+
+.header-right .logout-button {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #262626;
+  border-radius: 6px;
+  color: #a3a3a3;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.header-right .logout-button:hover {
+  background: #1a1a1a;
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.client-main {
+  padding: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .client-header {
+    padding: 16px 20px;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header-left h1 {
+    font-size: 16px;
+  }
+
+  .client-main {
+    padding: 20px;
+  }
+}

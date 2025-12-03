@@ -1,0 +1,223 @@
+services:
+  traefik:
+    image: traefik:v3.0  
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - ./traefik_config/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik_config/dynamic_config:/etc/traefik/dynamic_config:ro
+      - "./logs:/var/log/traefik"
+    command:
+      - "--providers.swarm.endpoint=unix:///var/run/docker.sock"
+      - "--providers.swarm.exposedByDefault=false"
+      - "--api.insecure=true" 
+      - "--providers.file.directory=/etc/traefik/dynamic_config" 
+      - "--entrypoints.web.address=:80"
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  auth_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: auth_service
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+
+  auth_service:
+    build: ./auth_service
+    image: auth_service:latest
+    volumes:
+      - ./common:/app/common
+      - ./auth_service:/app
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+    environment:
+      - USER_SERVICE_URL=http://user_service:8000
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - ALGORITHM=HS256
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - RABBITMQ_HOST=rabbitmq
+
+  device_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: device_service
+    ports:
+      - "5433:5432"
+    volumes:
+      - device_db_data:/var/lib/postgresql/data
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+  
+  device_service:
+    build: ./device_service
+    image: device_service:latest
+    volumes:
+      - ./common:/app/common
+      - ./device_service:/app
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+    environment:
+      - ALGORITHM=HS256
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - USER_SERVICE_URL=http://user_service:8000
+      - RABBITMQ_HOST=rabbitmq
+  
+  user_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: user_service
+    ports:
+      - "5434:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+
+  user_service:
+    build: ./user_service
+    image: user_service:latest
+    volumes:
+      - ./common:/app/common
+      - ./user_service:/app
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+    environment:
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - ALGORITHM=HS256
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - DEVICE_SERVICE_URL=http://device_service:8000
+      - RABBITMQ_HOST=rabbitmq
+  
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - swarm_ems_network
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    deploy:
+      replicas: 1
+  
+  monitoring_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: monitoring_service
+    ports:
+      - "5435:5432"
+    volumes:
+      - monitoring_db_data:/var/lib/postgresql/data
+    networks:
+      - swarm_ems_network
+    deploy:
+      replicas: 1
+  
+  load_balancer:
+    build:
+      context: .
+      dockerfile: load_balancer/Dockerfile
+    image: load_balancer:latest
+    networks:
+      - swarm_ems_network
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - NUM_REPLICAS=3
+    deploy:
+      replicas: 1
+
+  monitoring_service:
+    build: ./monitoring_service
+    image: monitoring_service:latest
+    volumes:
+      - ./common:/app/common
+      - ./monitoring_service:/app
+    networks:
+      - swarm_ems_network
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - ALGORITHM=HS256
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - REPLICA_ID={{.Task.Slot}}
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+
+  simulator:
+    build: ./simulator
+    image: simulator:latest
+    volumes:
+      - ./common:/app/common
+      - ./simulator:/app
+    networks:
+      - swarm_ems_network
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - DEVICE_IDS=1,2,3,4,5,6,7,8,9,10
+    deploy:
+      replicas: 1
+  
+  communication_service:
+    build: ./communication_service
+    image: communication_service:latest
+    volumes:
+      - ./common:/app/common
+      - ./communication_service:/app
+    networks:
+      - swarm_ems_network
+    environment:
+      - GEMINI_API_KEY=AIzaSyDKXlXshrj-IBrXD10q7N3cIkkTEtjx1TQ
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+    deploy:
+      replicas: 1
+
+volumes:
+  auth_db_data:
+  device_db_data:
+  user_db_data:
+  monitoring_db_data:
+
+networks:
+  swarm_ems_network:
+    name: swarm_ems_network
+    driver: overlay
+    attachable: true
+

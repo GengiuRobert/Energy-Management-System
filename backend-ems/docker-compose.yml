@@ -1,0 +1,188 @@
+services:
+  traefik:
+    image: traefik:v3.0  
+    container_name: traefik
+    restart: always
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - ./traefik_config/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik_config/dynamic_config:/etc/traefik/dynamic_config:ro
+      - "./logs:/var/log/traefik"
+    develop: 
+      watch:
+       - path: ./dynamic_config                  
+         action: restart
+    networks:
+      - ems_network
+
+  auth_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: auth_service
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    networks:
+      - ems_network
+
+  auth_service:
+    build: ./auth_service
+    volumes:
+      - ./common:/app/common
+      - ./auth_service:/app
+    depends_on:
+      - auth_db
+    networks:
+      - ems_network
+    environment:
+      - USER_SERVICE_URL=http://user_service:8000
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - ALGORITHM=HS256
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - RABBITMQ_HOST=rabbitmq
+
+  device_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: device_service
+    ports:
+      - "5433:5432"
+    volumes:
+      - device_db_data:/var/lib/postgresql/data
+    networks:
+      - ems_network
+  
+  device_service:
+    build: ./device_service
+    volumes:
+      - ./common:/app/common
+      - ./device_service:/app
+    depends_on:
+      - device_db
+    networks:
+      - ems_network
+    environment:
+      - ALGORITHM=HS256
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - USER_SERVICE_URL=http://user_service:8000
+      - RABBITMQ_HOST=rabbitmq
+  
+  user_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: user_service
+    ports:
+      - "5434:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+    networks:
+      - ems_network
+
+  user_service:
+    build: ./user_service
+    volumes:
+      - ./common:/app/common
+      - ./user_service:/app
+    depends_on:
+      - user_db
+    networks:
+      - ems_network
+    environment:
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+      - ALGORITHM=HS256
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - DEVICE_SERVICE_URL=http://device_service:8000
+      - RABBITMQ_HOST=rabbitmq
+  
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - ems_network
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+  
+  monitoring_db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456789
+      POSTGRES_DB: monitoring_service
+    ports:
+      - "5435:5432"
+    volumes:
+      - monitoring_db_data:/var/lib/postgresql/data
+    networks:
+      - ems_network
+  
+  monitoring_service:
+    build: ./monitoring_service
+    volumes:
+      - ./common:/app/common
+      - ./monitoring_service:/app
+    depends_on:
+      - monitoring_db
+      - device_service
+      - user_service
+      - rabbitmq
+    networks:
+      - ems_network
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - ALGORITHM=HS256
+      - SECRET_KEY=ab37801c43695417496ab730e8255317bf9e913be956fba850da3682687852ab
+      - INTERNAL_API_KEY=406e9fb5c2750856fb6b8ffbbfefcf452e06c41226d15489039ad776807b6411
+
+  simulator:
+    build: ./simulator
+    volumes:
+      - ./common:/app/common
+      - ./simulator:/app
+    depends_on:
+      - rabbitmq
+      - device_service 
+    networks:
+      - ems_network
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - DEVICE_IDS=1,2,3
+  
+  communication_service:
+    build: ./communication_service
+    volumes:
+      - ./common:/app/common
+      - ./communication_service:/app
+    networks:
+      - ems_network
+    environment:
+      - GEMINI_API_KEY=AIzaSyDKXlXshrj-IBrXD10q7N3cIkkTEtjx1TQ
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+
+volumes:
+  auth_db_data:
+  device_db_data:
+  user_db_data:
+  monitoring_db_data:
+
+networks:
+  ems_network:
+    driver: bridge
+    name: energy_management_system_network
+
